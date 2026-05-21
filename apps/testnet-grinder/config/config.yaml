@@ -1,0 +1,111 @@
+## PHANTOM Testnet Grinder — Main Configuration
+## Copy to config.yaml and fill in secrets
+
+agent:
+  name: "PHANTOM"
+  version: "1.0.0"
+  active_game: "micro-fun"
+  active_network: "base-sepolia"
+
+## Model Configuration
+models:
+  strategy: "kr/claude-sonnet-4.6"
+  routine: "kr/claude-haiku-4.5"
+  vision: "kr/claude-sonnet-4.6"
+  fallback: "kr/glm-5"
+
+## Browser Configuration
+browser:
+  engine: "chromium"
+  headless: false  # Set true for production
+  viewport:
+    width: 1920
+    height: 1080
+  user_agent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/125.0.0.0 Safari/537.36"
+  state_path: "./data/browser_state.json"
+  screenshots_dir: "./data/screenshots/"
+  extension_path: "./extensions/metamask-flask"
+
+## Network Configuration
+networks:
+  base-sepolia:
+    chain_id: 84532
+    rpc_urls:
+      - "https://sepolia.base.org"
+    explorer: "https://sepolia.basescan.org"
+    faucets:
+      - name: "alchemy"
+        url: "https://www.alchemy.com/faucets/base-sepolia"
+        cooldown_hours: 24
+      - name: "quicknode"
+        url: "https://faucet.quicknode.com/base/sepolia"
+        cooldown_hours: 12
+
+## Game Configuration (Micro.fun)
+games:
+  micro-fun:
+    url: "https://www.micro.fun/"
+    network: "base-sepolia"
+    agent_address: null     # Set after minting
+    token_address: null     # Set after migration
+    pve:
+      preferred_zones: ["airdrop", "pending-transaction", "rugville"]
+      max_stress: 2
+      boss_strategy: "aggressive"
+    pvp:
+      min_wallet_reserve: 0.10
+      max_matches_per_day: 4
+      class_strategy: "counter"
+    quests:
+      social_enabled: true
+      auto_claim: true
+
+## Schedule (Cron-like)
+schedule:
+  pve_interval_hours: 4
+  quest_check_hours: 6
+  pvp_times_utc: ["08:00", "20:00"]
+  health_check_minutes: 30
+  meta_review_time_utc: "00:00"
+  testnet_scan_day: "monday"
+
+## Notifications
+notifications:
+  enabled: true
+  platform: "telegram"
+  alert_on:
+    - "wallet_health_critical"
+    - "pvp_loss_streak"
+    - "error_unrecoverable"
+    - "daily_summary"
+
+## Thresholds (single source of truth — all components read from here)
+thresholds:
+  reserve_game_disable: 0.03   # 3% — game auto-disables PvP (hard limit)
+  reserve_critical: 0.08       # 8% — PHANTOM stops PvP, requires human confirm
+  reserve_comfortable: 0.15    # 15% — green light for aggressive PvP
+  reserve_pvp_resume: 0.15     # 15% — resume PvP after recovery
+  gas_critical_eth: 0.005      # Claim faucet immediately
+  gas_warning_eth: 0.02        # Plan to claim soon
+  max_consecutive_losses: 3    # Pause PvP after this many losses
+
+## Security
+security:
+  wallet_encryption: "aes-256-gcm"
+  no_plaintext_keys: true
+  testnet_only: true  # HARD BLOCK on mainnet actions
+
+## Resource Limits
+limits:
+  max_concurrent_browsers: 1
+  max_screenshots_per_hour: 60
+  max_transactions_per_hour: 30
+  max_vision_calls_per_day: 50
+  gas_budget_per_day_eth: 0.1
+
+## Data
+data:
+  db_path: "./data/phantom.db"
+  backup_dir: "./data/backups/"
+  backup_interval: "daily"
+  retention_days: 90
